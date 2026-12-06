@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MassVID: Every Token Counts</title>
+<meta name="description" content="MassVID is a training-free visual token compressor for video LLMs in which every visual token is counted: each delivered token carries its group size into attention as a log m bias.">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="hero wrap">
+  <p class="name">MassVID</p>
+  <h1>Every Token Counts: Mass-Preserving Visual Token Compression for Video LLMs</h1>
+
+  <ul class="authors">
+    <li>Huacong Tang<sup>1</sup></li>
+    <li>Fang Sun<sup>2</sup></li>
+    <li>Zhou Ziheng<sup>2</sup></li>
+    <li>Ying Nian Wu<sup>2</sup></li>
+    <li>Demetri Terzopoulos<sup>2</sup></li>
+    <li>Yizhou Sun<sup>2</sup></li>
+    <li>Hao Ji<sup>1,&#9993;</sup></li>
+  </ul>
+  <p class="affil">
+    <span><sup>1</sup>University of Southern California</span>
+    <span><sup>2</sup>University of California, Los Angeles</span>
+  </p>
+  <p class="affil corr"><sup>&#9993;</sup>Corresponding author: Hao Ji, <a href="mailto:haoji@usc.edu">haoji@usc.edu</a></p>
+
+  <nav class="actions" aria-label="Paper resources">
+    <span class="btn off" role="link" aria-disabled="true" data-placeholder="arxiv">Paper (arXiv) <small>coming soon</small></span>
+    <span class="btn off" role="link" aria-disabled="true" data-placeholder="code">Code <small>to be released</small></span>
+    <a class="btn" href="#bibtex">BibTeX</a>
+  </nav>
+</header>
+
+<main>
+
+<section class="wrap identity" aria-labelledby="identity-h">
+  <h2 id="identity-h" class="visually-hidden">The identity behind the method</h2>
+  <div class="identity-grid">
+    <svg class="mass" viewBox="0 0 300 120" role="img" aria-label="Six tokens that share a key and value, drawn as six small circles, equal one token whose attention score is raised by log m, drawn as one large circle.">
+      <g class="m-small">
+        <circle cx="22" cy="42" r="9"/><circle cx="50" cy="42" r="9"/><circle cx="78" cy="42" r="9"/>
+        <circle cx="22" cy="72" r="9"/><circle cx="50" cy="72" r="9"/><circle cx="78" cy="72" r="9"/>
+      </g>
+      <text x="50" y="108" text-anchor="middle" class="m-lab"><tspan font-style="italic">m</tspan> tokens</text>
+      <text x="130" y="65" text-anchor="middle" class="m-eq">=</text>
+      <circle class="m-ring" cx="215" cy="57" r="34"/>
+      <circle class="m-big" cx="215" cy="57" r="9"/>
+      <text x="215" y="108" text-anchor="middle" class="m-lab">one token, score + log <tspan font-style="italic">m</tspan></text>
+    </svg>
+    <div>
+      <p class="lede"><i>m</i> tokens that share a key and value are attended exactly as one of them with its attention score raised by log&nbsp;<i>m</i>, for any query, including question tokens the compressor never sees.</p>
+      <div class="eq" role="math" aria-label="Sum over j of softmax j of q dot k j plus log m j, times v j, equals the sum over j of m j times e to the q dot k j times v j, divided by the sum over j of m j times e to the q dot k j.">
+        <math display="block">
+          <mrow>
+            <munder><mo>&sum;</mo><mi>j</mi></munder>
+            <msub><mi>softmax</mi><mi>j</mi></msub>
+            <mo>(</mo>
+            <mi>q</mi><mo>&middot;</mo><msub><mi>k</mi><mi>j</mi></msub>
+            <mo>+</mo>
+            <mi>log</mi><mspace width="0.2em"/><msub><mi>m</mi><mi>j</mi></msub>
+            <mo>)</mo>
+            <mo>&#8290;</mo>
+            <msub><mi>v</mi><mi>j</mi></msub>
+            <mo>=</mo>
+            <mfrac>
+              <mrow><munder><mo>&sum;</mo><mi>j</mi></munder><msub><mi>m</mi><mi>j</mi></msub><mo>&#8290;</mo><msup><mi>e</mi><mrow><mi>q</mi><mo>&middot;</mo><msub><mi>k</mi><mi>j</mi></msub></mrow></msup><mo>&#8290;</mo><msub><mi>v</mi><mi>j</mi></msub></mrow>
+              <mrow><munder><mo>&sum;</mo><mi>j</mi></munder><msub><mi>m</mi><mi>j</mi></msub><mo>&#8290;</mo><msup><mi>e</mi><mrow><mi>q</mi><mo>&middot;</mo><msub><mi>k</mi><mi>j</mi></msub></mrow></msup></mrow>
+            </mfrac>
+          </mrow>
+        </math>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" aria-labelledby="teaser-h">
+  <h2 id="teaser-h" class="visually-hidden">Pruning and MassVID on one frame</h2>
+  <figure class="fig narrow">
+    <a class="plate" href="assets/fig/fig1_teaser.png" title="Open the figure at full size"><img src="assets/fig/fig1_teaser.png" width="1600" height="1224" alt="Two panels showing the same Video-MME frame under the same budget of 34 delivered tokens out of 299. Panel a, pruning: a subset of tokens is kept and each counts as one token. Panel b, MassVID: every token is assigned to a group, and one token per group is delivered together with its group size m; rings of different sizes mark m for a few example groups."></a>
+    <figcaption><b>Every token counts.</b> The same budget on one Video-MME frame (299 tokens, 34 delivered). (a)&nbsp;Pruning delivers a subset of tokens, and each delivered token counts as one token in attention, however many tokens it replaces. (b)&nbsp;MassVID assigns every token to a group and delivers one token per group together with its group size <i>m</i>, so that attention weights it as <i>m</i> tokens. Ring size indicates <i>m</i> for a few example groups.</figcaption>
+  </figure>
+</section>
+
+<section class="wrap" id="abstract" aria-labelledby="abstract-h">
+  <h2 id="abstract-h">Abstract</h2>
+  <div class="prose">
+    <p>Video large language models (Video-LLMs) turn every sampled frame into hundreds of visual tokens, which the language model must prefill before it answers, with an attention cost that grows quadratically with their number. Training-free token compression reduces them to a fixed budget without touching any model weight. Existing methods differ mainly in how they choose the tokens that represent the rest, yet every delivered token still counts as one token in attention, so the language model cannot tell how much of the video each one stands for. We start from a simple identity: <i>m</i> tokens that share a key and value are attended exactly as one of them with its attention score raised by log&nbsp;<i>m</i>, for any query, including question tokens the compressor never sees. On this identity we build MassVID, a training-free compressor in which every visual token is counted. MassVID measures distances in the first-layer key/value space of the language model and splits the budget across frames with Curve-based Budget Allocation (CBA). It quantizes each frame into groups, each delivered as one token at its centroid, and Mass-Preserving Delivery (MPD) adds the log of each group's size to its attention scores. Experiments with Qwen2.5-VL-7B and Qwen3-VL-8B on four video benchmarks show that MassVID achieves the best average score at every retention ratio from 10% to 25%. With only <b>10%</b> of the visual tokens, MassVID preserves <b>97.6%</b> and <b>97.5%</b> of the vanilla model's performance on Qwen2.5-VL-7B and Qwen3-VL-8B, respectively.</p>
+  </div>
+</section>
+
+<section class="wrap" id="method" aria-labelledby="method-h">
+  <h2 id="method-h">Method</h2>
+  <figure class="fig">
+    <a class="plate" href="assets/fig/fig4_framework.png" title="Open the figure at full size"><img src="assets/fig/fig4_framework.png" width="2600" height="925" alt="Framework diagram. Top row: frames pass through a frozen vision encoder into N tokens, then through MassVID (step 1 metric, step 2 CBA, step 3 MPD) into B groups drawn as circles of different sizes, then into a frozen LLM where the bias beta j equals log m j plus one half the squared norm of L j transpose q is added to the attention scores. Bottom row: three panels. Panel 1, metric in key/value space: scattered tokens separated into groups. Panel 2, Curve-based Budget Allocation: information-drop curves of two frames against budget with a star at the budget each receives, and a bar chart of the budget of every frame. Panel 3, Mass-Preserving Delivery: the m j tokens of one group on a video frame become one delivered token."></a>
+    <figcaption><b>MassVID.</b> Top: a frozen vision encoder turns the frames into <i>N</i> tokens; before the frozen LLM, MassVID measures distances in the LLM's first-layer key/value space (&#9312;&nbsp;metric), splits the budget across frames (&#9313;&nbsp;CBA) and quantizes each frame into <i>b<sub>t</sub></i> groups, <i>B</i>&nbsp;=&nbsp;&sum;<sub><i>t</i></sub>&nbsp;<i>b<sub>t</sub></i>&nbsp;&#8810;&nbsp;<i>N</i> in all (circle size shows the group size <i>m<sub>j</sub></i>, schematic); each delivered token adds the bias <i>&beta;<sub>j</sub></i>&nbsp;=&nbsp;log&nbsp;<i>m<sub>j</sub></i>&nbsp;+&nbsp;&frac12;&#8214;<i>L<sub>j</sub></i><sup>&#8868;</sup><i>q</i>&#8214;<sup>2</sup> to its attention scores in every layer (&#9314;&nbsp;MPD). Bottom: the three steps (&#9312; schematic; &#9313;&ndash;&#9314; one Video-MME video). &#9313;&nbsp;left: information drop of two frames against their budget, a star at the budget each frame receives; right: the budget of every frame. &#9314;&nbsp;right: the <i>m<sub>j</sub></i> tokens of one group become one delivered token.</figcaption>
+  </figure>
+
+  <ol class="steps">
+    <li class="s1">
+      <h3>Key/value metric</h3>
+      <p>Every decision compares tokens where the language model reads them: each token is lifted once to its first-layer key and value, and all distances are measured in this lifted key/value space. The lift is one matrix multiplication, and the lifted coordinates are discarded once the grouping is fixed; every delivered token is built in the original space.</p>
+    </li>
+    <li class="s2">
+      <h3>Curve-based Budget Allocation</h3>
+      <p>CBA measures the quantization cost of every frame at every size and levels marginal cost across frames to fix the per-frame token counts. One farthest-point pass per frame yields the frame's cost at every size at once. The quantization step then groups each frame's tokens around its first <i>b<sub>t</sub></i> seeds, and each group is delivered as a single token. No token is discarded.</p>
+    </li>
+    <li class="s3">
+      <h3>Mass-Preserving Delivery</h3>
+      <p>MPD passes the group sizes into the language model, so that attention reads each compressed token as the group it stands for. The counts <i>m</i> enter as an additive bias, log&nbsp;<i>m<sub>j</sub></i>, on every visual key's attention score, holding per query, head and layer. The identity is exact when the members of a group share one key; when they do not, MPD adds a second-order term, <i>&beta;<sub>j</sub></i>(<i>q</i>)&nbsp;=&nbsp;log&nbsp;<i>m<sub>j</sub></i>&nbsp;+&nbsp;&frac12;&#8214;<i>L<sub>j</sub></i><sup>&#8868;</sup><i>q</i>&#8214;<sup>2</sup>, where <i>L<sub>j</sub>L<sub>j</sub></i><sup>&#8868;</sup> is a low-rank approximation of the covariance of the group's keys.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="wrap" id="results" aria-labelledby="results-h">
+  <h2 id="results-h">Results</h2>
+  <div class="prose">
+    <p>MassVID achieves the best average score at all retention ratios on both backbones, preserving 99.7%, 100.3%, 98.2% and 97.6% relative accuracy at <i>R</i>&nbsp;=&nbsp;25%, 20%, 15% and 10% on Qwen2.5-VL, and 99.4%, 98.8%, 98.1% and 97.5% at the same ratios on Qwen3-VL.</p>
+  </div>
+  <figure class="fig tablefig">
+    <div class="scroll" tabindex="0" role="region" aria-label="Main results table, scrollable">
+<!-- TABLE:BEGIN -->
+<table class="results">
+<thead>
+<tr>
+<th rowspan="2" scope="col" class="l">Method</th>
+<th rowspan="2" scope="col">Retention ratio <i>R</i></th>
+<th colspan="4" scope="colgroup" class="grp">Video-MME</th>
+<th colspan="2" scope="colgroup" class="grp">EgoSchema</th>
+<th rowspan="2" scope="col">LongVideo&shy;Bench</th>
+<th rowspan="2" scope="col">MVBench</th>
+<th colspan="2" scope="colgroup" class="grp">Avg.</th>
+</tr>
+<tr>
+<th scope="col">Short</th><th scope="col">Medium</th><th scope="col">Long</th><th scope="col">Overall</th>
+<th scope="col">Subset</th><th scope="col">Total</th>
+<th scope="col">Score</th><th scope="col">Rel. Acc (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="backbone"><th colspan="12" scope="rowgroup">Qwen2.5-VL-7B</th></tr>
+<tr class="first vanilla"><th scope="row" class="l">Vanilla</th><td class="ratio" rowspan="1">100%</td><td>72.6</td><td>61.4</td><td>49.9</td><td>61.3</td><td>60.2</td><td>58.3</td><td>58.9</td><td>68.0</td><td>61.6</td><td>100.0</td></tr>
+<tr class="first"><th scope="row" class="l">VisionZip</th><td class="ratio" rowspan="4">25%</td><td>70.7</td><td>57.9</td><td><b>51.2</b></td><td>59.9</td><td>58.6</td><td>57.0</td><td>57.1</td><td><b>67.3</b></td><td>60.3</td><td>97.9</td></tr>
+<tr><th scope="row" class="l">FastVID</th><td>71.2</td><td>57.8</td><td>49.9</td><td>59.6</td><td>58.2</td><td>56.7</td><td>58.0</td><td>65.5</td><td>60.0</td><td>97.4</td></tr>
+<tr><th scope="row" class="l">FlashVID</th><td>71.1</td><td>58.7</td><td>49.1</td><td>59.6</td><td>59.4</td><td>57.2</td><td>58.1</td><td>67.1</td><td>60.5</td><td>98.2</td></tr>
+<tr class="ours"><th scope="row" class="l">MassVID</th><td><b>71.6</b></td><td><b>61.3</b></td><td>50.9</td><td><b>61.2</b></td><td><b>62.7</b></td><td><b>57.9</b></td><td><b>59.5</b></td><td>67.0</td><td><b>61.4</b></td><td><b>99.7</b></td></tr>
+<tr class="first"><th scope="row" class="l">VisionZip</th><td class="ratio" rowspan="4">20%</td><td>69.6</td><td>57.2</td><td><b>50.2</b></td><td>59.0</td><td>58.6</td><td>56.6</td><td>56.3</td><td>66.4</td><td>59.6</td><td>96.8</td></tr>
+<tr><th scope="row" class="l">FastVID</th><td>69.9</td><td>56.3</td><td>49.7</td><td>58.6</td><td>57.2</td><td>56.4</td><td>57.8</td><td>64.7</td><td>59.4</td><td>96.4</td></tr>
+<tr><th scope="row" class="l">FlashVID</th><td>70.4</td><td>58.6</td><td>49.7</td><td>59.6</td><td>59.2</td><td>56.8</td><td>58.1</td><td>66.5</td><td>60.2</td><td>97.7</td></tr>
+<tr class="ours"><th scope="row" class="l">MassVID</th><td><b>71.0</b></td><td><b>61.6</b></td><td>49.2</td><td><b>60.6</b></td><td><b>60.9</b></td><td><b>57.8</b></td><td><b>61.4</b></td><td><b>67.2</b></td><td><b>61.8</b></td><td><b>100.3</b></td></tr>
+<tr class="first"><th scope="row" class="l">VisionZip</th><td class="ratio" rowspan="4">15%</td><td>68.8</td><td>56.7</td><td>49.1</td><td>58.2</td><td>56.2</td><td>55.7</td><td>56.3</td><td>66.0</td><td>59.0</td><td>95.8</td></tr>
+<tr><th scope="row" class="l">FastVID</th><td>68.2</td><td>56.9</td><td>49.4</td><td>58.2</td><td>56.6</td><td>56.0</td><td>56.8</td><td>63.6</td><td>58.6</td><td>95.1</td></tr>
+<tr><th scope="row" class="l">FlashVID</th><td>69.8</td><td>57.1</td><td>49.3</td><td>58.7</td><td>57.6</td><td>56.4</td><td>56.8</td><td><b>66.6</b></td><td>59.6</td><td>96.8</td></tr>
+<tr class="ours"><th scope="row" class="l">MassVID</th><td><b>70.5</b></td><td><b>58.8</b></td><td><b>49.8</b></td><td><b>59.7</b></td><td><b>63.0</b></td><td><b>58.1</b></td><td><b>58.4</b></td><td>65.7</td><td><b>60.5</b></td><td><b>98.2</b></td></tr>
+<tr class="first"><th scope="row" class="l">VisionZip</th><td class="ratio" rowspan="4">10%</td><td>67.0</td><td><b>54.7</b></td><td>47.6</td><td>56.4</td><td>55.8</td><td>55.5</td><td>54.5</td><td>64.3</td><td>57.7</td><td>93.7</td></tr>
+<tr><th scope="row" class="l">FastVID</th><td>66.3</td><td>53.6</td><td>49.0</td><td>56.3</td><td>56.0</td><td>55.6</td><td>55.4</td><td>62.3</td><td>57.4</td><td>93.2</td></tr>
+<tr><th scope="row" class="l">FlashVID</th><td><b>68.1</b></td><td><b>54.7</b></td><td>49.0</td><td><b>57.3</b></td><td><b>57.4</b></td><td>55.9</td><td>57.1</td><td>65.5</td><td>58.9</td><td>95.6</td></tr>
+<tr class="ours"><th scope="row" class="l">MassVID</th><td>66.5</td><td>53.4</td><td><b>52.1</b></td><td><b>57.3</b></td><td>55.5</td><td><b>57.1</b></td><td><b>58.2</b></td><td><b>67.8</b></td><td><b>60.1</b></td><td><b>97.6</b></td></tr>
+</tbody>
+<tbody>
+<tr class="backbone"><th colspan="12" scope="rowgroup">Qwen3-VL-8B</th></tr>
+<tr class="first vanilla"><th scope="row" class="l">Vanilla</th><td class="ratio" rowspan="1">100%</td><td>76.8</td><td>62.4</td><td>55.4</td><td>64.9</td><td>67.6</td><td>65.7</td><td>60.1</td><td>67.4</td><td>64.5</td><td>100.0</td></tr>
+<tr class="first"><th scope="row" class="l">FlashVID</th><td class="ratio" rowspan="2">25%</td><td>73.9</td><td><b>60.9</b></td><td>53.7</td><td>62.8</td><td>66.4</td><td>64.8</td><td>58.1</td><td>66.9</td><td>63.1</td><td>97.8</td></tr>
+<tr class="ours"><th scope="row" class="l">MassVID</th><td><b>74.6</b></td><td>60.8</td><td><b>54.3</b></td><td><b>63.3</b></td><td><b>67.0</b></td><td><b>65.3</b></td><td><b>60.5</b></td><td><b>67.2</b></td><td><b>64.1</b></td><td><b>99.4</b></td></tr>
+<tr class="first"><th scope="row" class="l">FlashVID</th><td class="ratio" rowspan="2">20%</td><td><b>74.7</b></td><td><b>60.6</b></td><td><b>54.8</b></td><td><b>63.3</b></td><td>65.2</td><td>63.9</td><td>58.0</td><td>66.6</td><td>62.9</td><td>97.5</td></tr>
+<tr class="ours"><th scope="row" class="l">MassVID</th><td>74.2</td><td>60.5</td><td>54.1</td><td>63.0</td><td><b>66.4</b></td><td><b>64.8</b></td><td><b>60.2</b></td><td><b>66.8</b></td><td><b>63.7</b></td><td><b>98.8</b></td></tr>
+<tr class="first"><th scope="row" class="l">FlashVID</th><td class="ratio" rowspan="2">15%</td><td>72.2</td><td>60.1</td><td><b>54.7</b></td><td>62.3</td><td>64.4</td><td>63.3</td><td>57.7</td><td>65.7</td><td>62.2</td><td>96.4</td></tr>
+<tr class="ours"><th scope="row" class="l">MassVID</th><td><b>73.8</b></td><td><b>60.2</b></td><td>53.9</td><td><b>62.7</b></td><td><b>65.8</b></td><td><b>64.4</b></td><td><b>59.9</b></td><td><b>66.1</b></td><td><b>63.3</b></td><td><b>98.1</b></td></tr>
+<tr class="first"><th scope="row" class="l">FlashVID</th><td class="ratio" rowspan="2">10%</td><td>70.8</td><td>59.0</td><td>53.2</td><td>61.0</td><td>64.2</td><td>63.2</td><td>56.2</td><td>64.4</td><td>61.2</td><td>94.9</td></tr>
+<tr class="ours"><th scope="row" class="l">MassVID</th><td><b>73.4</b></td><td><b>59.9</b></td><td><b>53.7</b></td><td><b>62.4</b></td><td><b>65.3</b></td><td><b>64.0</b></td><td><b>59.6</b></td><td><b>65.4</b></td><td><b>62.9</b></td><td><b>97.5</b></td></tr>
+</tbody>
+</table>
+<!-- TABLE:END -->
+    </div>
+    <figcaption><b>Comparison with training-free methods on the full benchmarks (32 frames).</b> Qwen2.5-VL baseline and vanilla numbers are quoted from the FlashVID paper (their Tables 2 and 6), measured in LMMs-Eval with the same backbone, frame count and pixel bounds as ours. Qwen3-VL vanilla and FlashVID numbers are our runs of the released FlashVID code under the same protocol. <i>R</i> is the retention ratio.</figcaption>
+  </figure>
+</section>
+
+<section class="wrap" id="qualitative" aria-labelledby="qual-h">
+  <h2 id="qual-h">Qualitative examples</h2>
+  <div class="pair">
+    <figure class="fig">
+      <a class="plate" href="assets/fig/fig3_budget.png" title="Open the figure at full size"><img src="assets/fig/fig3_budget.png" width="1600" height="2361" alt="One Video-MME video of a humanoid robot in a room with orange fences, at retention ratio 10 percent. Top: sixteen frame thumbnails with a bar under each showing the number of tokens CBA gives the frame (B equals 598; a dashed line marks the equal split of 37); the two fully black frames at the end receive 1 token each. Bottom: four enlarged frames, each with one group covering part of the orange fences outlined in orange and a white box at the patch where its token is delivered, with group sizes m of 31, 11, 10 and 8. Question: What color are the fences on both sides of the room in this video? Qwen2.5-VL answers D, Yellow, marked wrong; Qwen2.5-VL with MassVID answers C, Orange, marked correct."></a>
+      <figcaption><b>Where the budget goes.</b> One Video-MME video at <i>R</i>&nbsp;=&nbsp;10%: CBA's allotment <i>b<sub>t</sub></i>. Bottom: the four framed frames enlarged; in each, one group covering part of the orange fences is delivered as one token placed at the boxed patch, carrying the group size <i>m</i>.</figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="plate" href="assets/fig/figC1_ablation_groups.png" title="Open the figure at full size"><img src="assets/fig/figC1_ablation_groups.png" width="2200" height="1230" alt="Rows of four video frames each, labeled with the frame index t and the budget b t that CBA gives the frame. In each frame a few groups are shown in color, with a box at the patch where the group's token is delivered and its group size m. The question and the model's answer are printed under each row."></a>
+      <figcaption><b>What one delivered token covers.</b> Video-MME questions answered correctly by Qwen2.5-VL-7B with MassVID at <i>R</i>&nbsp;=&nbsp;12.5% (32 frames). Each row shows four frames with their index <i>t</i> and the budget <i>b<sub>t</sub></i> that CBA gives the frame. In each frame, a few groups selected by hand are shown in color; each is delivered to the language model as one token placed at the boxed patch and carrying the group size <i>m</i>. The question and the model's answer are given under each row.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="wrap" id="bibtex" aria-labelledby="bib-h">
+  <h2 id="bib-h">BibTeX</h2>
+  <div class="bib">
+    <button type="button" id="copy" class="btn small">Copy</button>
+<pre id="bibsrc"><code>@article{tang2026massvid,
+  title   = {Every Token Counts: Mass-Preserving Visual Token Compression for Video LLMs},
+  author  = {Tang, Huacong and Sun, Fang and {Zhou Ziheng} and Wu, Ying Nian and Terzopoulos, Demetri and Sun, Yizhou and Ji, Hao},
+  journal = {arXiv preprint arXiv:XXXX.XXXXX},
+  year    = {2026}
+}</code></pre>
+  </div>
+  <p class="note">The arXiv identifier will be added when the preprint is available.</p>
+</section>
+
+</main>
+
+<footer class="wrap foot">
+  <p>MassVID project page.</p>
+</footer>
+
+<script>
+(function () {
+  var b = document.getElementById('copy');
+  if (!b || !navigator.clipboard) { if (b) b.hidden = true; return; }
+  b.addEventListener('click', function () {
+    navigator.clipboard.writeText(document.getElementById('bibsrc').innerText).then(function () {
+      b.textContent = 'Copied';
+      setTimeout(function () { b.textContent = 'Copy'; }, 1600);
+    });
+  });
+})();
+</script>
+</body>
+</html>
