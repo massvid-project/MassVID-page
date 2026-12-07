@@ -81,7 +81,8 @@ h1 .t2 {
   margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.25rem;
   font: 400 0.9375rem/1.6 var(--sans); color: var(--stage-muted);
 }
-.affil.corr { margin-top: 0.15rem; display: block; }
+.affil.mail { margin-top: 0.15rem; display: block; font-family: var(--mono); font-size: 0.875rem; }
+.affil.corr { display: block; font-size: 0.8125rem; }
 .affil a { color: var(--stage-ink); }
 
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 1.75rem; }
