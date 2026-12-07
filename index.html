@@ -5,18 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MassVID: Every Token Counts</title>
 <meta name="description" content="MassVID is a training-free visual token compressor for video LLMs in which every visual token is counted: each delivered token carries its group size into attention as a log m bias.">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=JetBrains+Mono:wght@400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 
-<header class="hero wrap">
-  <p class="name">MassVID</p>
-  <h1>Every Token Counts: Mass-Preserving Visual Token Compression for Video LLMs</h1>
+<header class="stage">
+  <div class="stage-in">
+  <p class="mark">MassVID</p>
+  <h1><span class="t1">Every Token Counts<span class="visually-hidden">:</span></span> <span class="t2">Mass-Preserving Visual Token Compression for Video LLMs</span></h1>
 
+  <figure class="film" id="video">
+    <video controls preload="metadata" playsinline width="1920" height="1080" poster="assets/video/MassVID_intro_poster.jpg" aria-label="Intro video, 2 minutes 19 seconds">
+      <source src="assets/video/MassVID_intro.mp4" type="video/mp4">
+      <track kind="captions" src="assets/video/MassVID_intro.en.vtt" srclang="en" label="English">
+      <a href="assets/video/MassVID_intro.mp4">Download the intro video (MP4)</a>
+    </video>
+    <figcaption>Intro video, 2:19. Video frames: Video-MME benchmark.</figcaption>
+  </figure>
+
+  <div class="byline">
   <ul class="authors">
     <li>Huacong Tang<sup>1</sup></li>
     <li>Fang Sun<sup>2</sup></li>
@@ -35,15 +46,21 @@
   <nav class="actions" aria-label="Paper resources">
     <span class="btn off" role="link" aria-disabled="true" data-placeholder="arxiv">Paper (arXiv) <small>coming soon</small></span>
     <span class="btn off" role="link" aria-disabled="true" data-placeholder="code">Code <small>to be released</small></span>
-    <a class="btn" href="#video">Video</a>
     <a class="btn" href="#bibtex">BibTeX</a>
   </nav>
+  </div>
+
+  <figure class="ribbon">
+    <!-- RIBBON:BEGIN --><svg class="ribbon-bar" viewBox="0 0 302.96 1" preserveAspectRatio="none" role="img" aria-label="299 tokens of one frame in 34 groups; each segment is one group, as wide as its size m."><rect x="0.00" y="0" width="40.00" height="1" fill="#d6336c"><title>group 1: m = 40</title></rect><rect x="40.12" y="0" width="28.00" height="1" fill="#2b8a3e"><title>group 2: m = 28</title></rect><rect x="68.24" y="0" width="15.00" height="1" fill="#1971c2"><title>group 3: m = 15</title></rect><rect x="83.36" y="0" width="15.00" height="1" fill="#9c36b5"><title>group 4: m = 15</title></rect><rect x="98.48" y="0" width="14.00" height="1" fill="hsl(98.1 55% 48%)"><title>group 5: m = 14</title></rect><rect x="112.60" y="0" width="13.00" height="1" fill="hsl(167.5 55% 55%)"><title>group 6: m = 13</title></rect><rect x="125.72" y="0" width="11.00" height="1" fill="hsl(305.0 55% 48%)"><title>group 7: m = 11</title></rect><rect x="136.84" y="0" width="11.00" height="1" fill="hsl(82.6 55% 55%)"><title>group 8: m = 11</title></rect><rect x="147.96" y="0" width="9.00" height="1" fill="hsl(220.1 55% 48%)"><title>group 9: m = 9</title></rect><rect x="157.08" y="0" width="9.00" height="1" fill="hsl(327.6 55% 55%)"><title>group 10: m = 9</title></rect><rect x="166.20" y="0" width="9.00" height="1" fill="hsl(135.1 55% 48%)"><title>group 11: m = 9</title></rect><rect x="175.32" y="0" width="9.00" height="1" fill="hsl(272.6 55% 55%)"><title>group 12: m = 9</title></rect><rect x="184.44" y="0" width="9.00" height="1" fill="hsl(50.1 55% 48%)"><title>group 13: m = 9</title></rect><rect x="193.56" y="0" width="8.00" height="1" fill="hsl(187.6 55% 55%)"><title>group 14: m = 8</title></rect><rect x="201.68" y="0" width="8.00" height="1" fill="hsl(325.1 55% 48%)"><title>group 15: m = 8</title></rect><rect x="209.80" y="0" width="8.00" height="1" fill="hsl(102.6 55% 55%)"><title>group 16: m = 8</title></rect><rect x="217.92" y="0" width="8.00" height="1" fill="hsl(240.1 55% 48%)"><title>group 17: m = 8</title></rect><rect x="226.04" y="0" width="8.00" height="1" fill="hsl(78.2 55% 55%)"><title>group 18: m = 8</title></rect><rect x="234.16" y="0" width="7.00" height="1" fill="hsl(155.1 55% 48%)"><title>group 19: m = 7</title></rect><rect x="241.28" y="0" width="7.00" height="1" fill="hsl(292.7 55% 55%)"><title>group 20: m = 7</title></rect><rect x="248.40" y="0" width="7.00" height="1" fill="hsl(70.2 55% 48%)"><title>group 21: m = 7</title></rect><rect x="255.52" y="0" width="6.00" height="1" fill="hsl(207.7 55% 55%)"><title>group 22: m = 6</title></rect><rect x="261.64" y="0" width="5.00" height="1" fill="hsl(315.2 55% 48%)"><title>group 23: m = 5</title></rect><rect x="266.76" y="0" width="5.00" height="1" fill="hsl(122.7 55% 55%)"><title>group 24: m = 5</title></rect><rect x="271.88" y="0" width="5.00" height="1" fill="hsl(260.2 55% 48%)"><title>group 25: m = 5</title></rect><rect x="277.00" y="0" width="4.00" height="1" fill="hsl(110.3 55% 55%)"><title>group 26: m = 4</title></rect><rect x="281.12" y="0" width="4.00" height="1" fill="hsl(175.2 55% 48%)"><title>group 27: m = 4</title></rect><rect x="285.24" y="0" width="4.00" height="1" fill="hsl(312.7 55% 55%)"><title>group 28: m = 4</title></rect><rect x="289.36" y="0" width="3.00" height="1" fill="hsl(90.2 55% 48%)"><title>group 29: m = 3</title></rect><rect x="292.48" y="0" width="3.00" height="1" fill="hsl(227.7 55% 55%)"><title>group 30: m = 3</title></rect><rect x="295.60" y="0" width="3.00" height="1" fill="hsl(58.4 55% 48%)"><title>group 31: m = 3</title></rect><rect x="298.72" y="0" width="2.00" height="1" fill="hsl(142.7 55% 55%)"><title>group 32: m = 2</title></rect><rect x="300.84" y="0" width="1.00" height="1" fill="hsl(280.3 55% 48%)"><title>group 33: m = 1</title></rect><rect x="301.96" y="0" width="1.00" height="1" fill="hsl(57.8 55% 55%)"><title>group 34: m = 1</title></rect></svg><!-- RIBBON:END -->
+    <figcaption>One Video-MME frame, 299 visual tokens, 34 delivered. Each segment is one group, as wide as the number of tokens <i>m</i> it carries into attention.</figcaption>
+  </figure>
+  </div>
 </header>
 
 <main>
 
 <section class="wrap identity" aria-labelledby="identity-h">
-  <h2 id="identity-h" class="visually-hidden">The identity behind the method</h2>
+  <h2 id="identity-h">The identity</h2>
   <div class="identity-grid">
     <svg class="mass" viewBox="0 0 300 120" role="img" aria-label="Six tokens that share a key and value, drawn as six small circles, equal one token whose attention score is raised by log m, drawn as one large circle.">
       <g class="m-small">
@@ -83,7 +100,7 @@
 </section>
 
 <section class="wrap" aria-labelledby="teaser-h">
-  <h2 id="teaser-h" class="visually-hidden">Pruning and MassVID on one frame</h2>
+  <h2 id="teaser-h">Kept or counted</h2>
   <figure class="fig narrow">
     <a class="plate" href="assets/fig/fig1_teaser.png" title="Open the figure at full size"><img src="assets/fig/fig1_teaser.png" width="1600" height="1224" alt="Two panels showing the same Video-MME frame under the same budget of 34 delivered tokens out of 299. Panel a, pruning: a subset of tokens is kept and each counts as one token. Panel b, MassVID: every token is assigned to a group, and one token per group is delivered together with its group size m; rings of different sizes mark m for a few example groups."></a>
     <figcaption><b>Every token counts.</b> The same budget on one Video-MME frame (299 tokens, 34 delivered). (a)&nbsp;Pruning delivers a subset of tokens, and each delivered token counts as one token in attention, however many tokens it replaces. (b)&nbsp;MassVID assigns every token to a group and delivers one token per group together with its group size <i>m</i>, so that attention weights it as <i>m</i> tokens. Ring size indicates <i>m</i> for a few example groups.</figcaption>
@@ -95,18 +112,6 @@
   <div class="prose">
     <p>Video large language models (Video-LLMs) turn every sampled frame into hundreds of visual tokens, which the language model must prefill before it answers, with an attention cost that grows quadratically with their number. Training-free token compression reduces them to a fixed budget without touching any model weight. Existing methods differ mainly in how they choose the tokens that represent the rest, yet every delivered token still counts as one token in attention, so the language model cannot tell how much of the video each one stands for. We start from a simple identity: <i>m</i> tokens that share a key and value are attended exactly as one of them with its attention score raised by log&nbsp;<i>m</i>, for any query, including question tokens the compressor never sees. On this identity we build MassVID, a training-free compressor in which every visual token is counted. MassVID measures distances in the first-layer key/value space of the language model and splits the budget across frames with Curve-based Budget Allocation (CBA). It quantizes each frame into groups, each delivered as one token at its centroid, and Mass-Preserving Delivery (MPD) adds the log of each group's size to its attention scores. Experiments with Qwen2.5-VL-7B and Qwen3-VL-8B on four video benchmarks show that MassVID achieves the best average score at every retention ratio from 10% to 25%. With only <b>10%</b> of the visual tokens, MassVID preserves <b>97.6%</b> and <b>97.5%</b> of the vanilla model's performance on Qwen2.5-VL-7B and Qwen3-VL-8B, respectively.</p>
   </div>
-</section>
-
-<section class="wrap" id="video" aria-labelledby="video-h">
-  <h2 id="video-h">Video</h2>
-  <figure class="fig narrow">
-    <div class="plate"><video class="film" controls preload="metadata" playsinline width="1920" height="1080" poster="assets/video/MassVID_intro_poster.jpg">
-      <source src="assets/video/MassVID_intro.mp4" type="video/mp4">
-      <track kind="captions" src="assets/video/MassVID_intro.en.vtt" srclang="en" label="English">
-      <a href="assets/video/MassVID_intro.mp4">Download the video (MP4)</a>
-    </video></div>
-    <figcaption><b>Intro video</b> (2:19). A narrated overview of the identity, the three steps and the results. Video frames: Video-MME benchmark.</figcaption>
-  </figure>
 </section>
 
 <section class="wrap" id="method" aria-labelledby="method-h">
