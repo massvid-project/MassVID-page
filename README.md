@@ -2,7 +2,7 @@
 
 Static project page for the paper *Every Token Counts: Mass-Preserving Visual
 Token Compression for Video LLMs*. One `index.html`, one stylesheet, four
-figure images. No build step, no JavaScript framework.
+figure images and the intro video. No build step, no JavaScript framework.
 
 Live at <https://massvid-project.github.io/MassVID-page/> (GitHub Pages, root of the
 default branch). The page text names no venue and says nothing about review
@@ -27,6 +27,7 @@ Everything on the page is taken from the paper sources (the Overleaf repo):
 | `assets/fig/fig4_framework.png` | `figures/fig4_framework.pdf` |
 | `assets/fig/fig3_budget.png` | `figures/fig3_budget.pdf` |
 | `assets/fig/figC1_ablation_groups.png` | `figures/figC1_ablation_groups.pdf` (supplementary) |
+| `assets/video/MassVID_intro.mp4`, `_poster.jpg`, `.en.vtt` | intro film repo `massvid-project/MassVID-film` (private): `out/MassVID_film_v<N>_1080p.mp4`, its last frame, `data/captions.srt` converted to WebVTT |
 
 Figures are converted with
 `pdftocairo -png -singlefile -scale-to-x <width> -scale-to-y -1 <pdf> <out>`.

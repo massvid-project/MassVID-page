@@ -1,0 +1,131 @@
+WEBVTT
+
+00:00.300 --> 00:05.667
+A video language model reads a video as
+tokens: hundreds for every frame, all
+
+00:05.700 --> 00:07.200
+read before it answers.
+
+00:07.533 --> 00:08.900
+Compressors cut them down.
+
+00:08.933 --> 00:12.633
+MassVID makes sure every one of them still
+counts.
+
+00:13.500 --> 00:15.667
+Most compressors work the same way.
+
+00:15.700 --> 00:19.233
+They keep a few tokens and drop or merge
+the rest.
+
+00:19.533 --> 00:25.100
+Each kept token then enters attention as
+one token, however many it replaced.
+
+00:25.467 --> 00:28.733
+Picture five identical cars along a road.
+
+00:28.767 --> 00:33.233
+Keep one token, and the model still knows
+what kind of car is there.
+
+00:33.267 --> 00:35.267
+It can no longer tell how many.
+
+00:36.133 --> 00:38.767
+Our starting point is a simple identity.
+
+00:38.800 --> 00:43.967
+If m tokens share the same key and value,
+attention treats them exactly like one
+
+00:44.000 --> 00:46.533
+of them, with its score raised by log m.
+
+00:46.567 --> 00:51.633
+For any query. Including the question the
+compressor never sees.
+
+00:51.667 --> 00:55.900
+So instead of guessing what the question
+will need, we keep the count.
+
+00:56.733 --> 00:59.100
+MassVID does this in three steps.
+
+00:59.533 --> 01:04.333
+First, it measures distances where the
+language model actually reads the tokens:
+
+01:04.367 --> 01:07.200
+in the key and value space of its first
+layer.
+
+01:08.033 --> 01:11.400
+Second, it decides how many tokens each
+frame gets.
+
+01:11.667 --> 01:15.533
+Every frame has a cost curve: how much is
+lost at each budget.
+
+01:15.567 --> 01:21.300
+Curve-based Budget Allocation levels these
+curves, so busy frames get more
+
+01:21.333 --> 01:23.900
+tokens and empty ones get almost none.
+
+01:24.767 --> 01:29.467
+Third, every token joins a group, and each
+group is delivered as one token.
+
+01:29.500 --> 01:34.333
+Mass-Preserving Delivery adds the log of
+the group's size to its attention
+
+01:34.367 --> 01:36.433
+scores, in every layer.
+
+01:36.467 --> 01:38.200
+Every token is counted.
+
+01:39.133 --> 01:40.767
+Here it is on a real video.
+
+01:41.067 --> 01:43.100
+Each colour is one group.
+
+01:43.433 --> 01:46.933
+Tokens that look alike share one token
+that counts for many.
+
+01:47.200 --> 01:50.067
+Small details keep tokens of their own.
+
+01:50.400 --> 01:51.900
+Nothing is dropped.
+
+01:52.333 --> 01:59.200
+We tested MassVID on Qwen2.5-VL and
+Qwen3-VL, on four video benchmarks.
+
+01:59.233 --> 02:02.967
+It gets the best average score at every
+retention ratio.
+
+02:03.000 --> 02:09.733
+With only ten percent of the visual
+tokens, it keeps 97.6 and 97.5 percent of
+
+02:09.767 --> 02:11.233
+the full model's score.
+
+02:11.267 --> 02:14.033
+No training. No change to the model.
+
+02:14.867 --> 02:17.233
+MassVID. Every token counts.

@@ -35,6 +35,7 @@
   <nav class="actions" aria-label="Paper resources">
     <span class="btn off" role="link" aria-disabled="true" data-placeholder="arxiv">Paper (arXiv) <small>coming soon</small></span>
     <span class="btn off" role="link" aria-disabled="true" data-placeholder="code">Code <small>to be released</small></span>
+    <a class="btn" href="#video">Video</a>
     <a class="btn" href="#bibtex">BibTeX</a>
   </nav>
 </header>
@@ -94,6 +95,18 @@
   <div class="prose">
     <p>Video large language models (Video-LLMs) turn every sampled frame into hundreds of visual tokens, which the language model must prefill before it answers, with an attention cost that grows quadratically with their number. Training-free token compression reduces them to a fixed budget without touching any model weight. Existing methods differ mainly in how they choose the tokens that represent the rest, yet every delivered token still counts as one token in attention, so the language model cannot tell how much of the video each one stands for. We start from a simple identity: <i>m</i> tokens that share a key and value are attended exactly as one of them with its attention score raised by log&nbsp;<i>m</i>, for any query, including question tokens the compressor never sees. On this identity we build MassVID, a training-free compressor in which every visual token is counted. MassVID measures distances in the first-layer key/value space of the language model and splits the budget across frames with Curve-based Budget Allocation (CBA). It quantizes each frame into groups, each delivered as one token at its centroid, and Mass-Preserving Delivery (MPD) adds the log of each group's size to its attention scores. Experiments with Qwen2.5-VL-7B and Qwen3-VL-8B on four video benchmarks show that MassVID achieves the best average score at every retention ratio from 10% to 25%. With only <b>10%</b> of the visual tokens, MassVID preserves <b>97.6%</b> and <b>97.5%</b> of the vanilla model's performance on Qwen2.5-VL-7B and Qwen3-VL-8B, respectively.</p>
   </div>
+</section>
+
+<section class="wrap" id="video" aria-labelledby="video-h">
+  <h2 id="video-h">Video</h2>
+  <figure class="fig narrow">
+    <div class="plate"><video class="film" controls preload="metadata" playsinline width="1920" height="1080" poster="assets/video/MassVID_intro_poster.jpg">
+      <source src="assets/video/MassVID_intro.mp4" type="video/mp4">
+      <track kind="captions" src="assets/video/MassVID_intro.en.vtt" srclang="en" label="English">
+      <a href="assets/video/MassVID_intro.mp4">Download the video (MP4)</a>
+    </video></div>
+    <figcaption><b>Intro video</b> (2:19). A narrated overview of the identity, the three steps and the results. Video frames: Video-MME benchmark.</figcaption>
+  </figure>
 </section>
 
 <section class="wrap" id="method" aria-labelledby="method-h">
