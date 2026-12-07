@@ -4,7 +4,7 @@ Static project page for the paper *Every Token Counts: Mass-Preserving Visual
 Token Compression for Video LLMs*. One `index.html`, one stylesheet, four
 figure images. No build step, no JavaScript framework.
 
-Live at <https://tinkpa.github.io/MassVID-page/> (GitHub Pages, root of the
+Live at <https://massvid-project.github.io/MassVID-page/> (GitHub Pages, root of the
 default branch). The page text names no venue and says nothing about review
 status; keep it that way.
 
